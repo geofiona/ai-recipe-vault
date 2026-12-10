@@ -27,6 +27,7 @@ const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || "0.0.0.0";
 const PUBLIC_DIR = path.resolve(__dirname, "..");
 const SYNC_DIR = process.env.SYNC_DATA_DIR || path.join(__dirname, "data", "vaults");
+const IMPORTED_RECIPES_FILE = path.join(SYNC_DIR, "_imported-recipes.json");
 const YTDLP_PATH = process.env.YTDLP_PATH || "yt-dlp";
 
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
@@ -36,6 +37,9 @@ const VIDEO_MAX_BYTES = 80 * 1024 * 1024; // 單支影片上限
 const DOWNLOAD_TIMEOUT_MS = 120 * 1000;
 const MAX_CONCURRENT_JOBS = 2;
 const RATE_LIMIT_PER_HOUR = 30;
+const IMPORT_RATE_LIMIT_PER_MIN = 10;
+const IMPORT_MAX_RECIPES_PER_BATCH = 50;
+const IMPORT_MAX_BODY_BYTES = 1024 * 1024; // 1MB
 const CACHE_MAX_ENTRIES = 500;
 
 const SYSTEM_PROMPT =
@@ -586,6 +590,272 @@ async function handleSyncPost(req, res) {
   sendJson(res, 200, { ok: true, count: body.recipes.length, updatedAt });
 }
 
+/* ------------------------------------------------------------------------ */
+/* 外部 AI 助理匯入食譜 API（POST /api/import-recipes & GET /api/imported-recipes） */
+/* ------------------------------------------------------------------------ */
+
+const importRateBuckets = new Map(); // ip -> [timestamps]
+
+function getClientIp(req) {
+  return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "")
+    .split(",")[0]
+    .trim();
+}
+
+function checkImportRateLimit(ip) {
+  const now = Date.now();
+  const recent = (importRateBuckets.get(ip) || []).filter((t) => now - t < 60 * 1000);
+  if (recent.length >= IMPORT_RATE_LIMIT_PER_MIN) {
+    throw new AppError(429, "RATE_LIMITED", "請求過於頻繁，每分鐘最多 10 次請求。");
+  }
+  recent.push(now);
+  importRateBuckets.set(ip, recent);
+}
+
+function verifyImportToken(req) {
+  const expected = String(process.env.IMPORT_TOKEN || "").trim();
+  if (!expected) {
+    throw new AppError(401, "UNAUTHORIZED", "Unauthorized");
+  }
+  const authHeader = String(req.headers.authorization || "");
+  const match = authHeader.match(/^Bearer\s+(\S+)$/i);
+  if (!match) {
+    throw new AppError(401, "UNAUTHORIZED", "Unauthorized");
+  }
+  const providedBuf = Buffer.from(match[1], "utf8");
+  const expectedBuf = Buffer.from(expected, "utf8");
+  if (
+    providedBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(providedBuf, expectedBuf)
+  ) {
+    throw new AppError(401, "UNAUTHORIZED", "Unauthorized");
+  }
+}
+
+function detectPlatformFromUrlSimple(url) {
+  const lower = url.toLowerCase();
+  if (/(youtube\.com|youtu\.be)/i.test(lower)) return "YT";
+  if (/(facebook\.com|fb\.watch|fb\.com)/i.test(lower)) return "FB";
+  if (/(instagram\.com|instagr\.am)/i.test(lower)) return "IG";
+  return "其他";
+}
+
+function validateAndNormalizeImportRecipe(item, index) {
+  const pos = `第 ${index + 1} 筆食譜`;
+  if (!item || typeof item !== "object" || Array.isArray(item)) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}格式必須為 JSON 物件。`);
+  }
+
+  if (typeof item.name !== "string" || !item.name.trim()) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 name 為必填字串。`);
+  }
+  const name = item.name.trim();
+  if (name.length > 120) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 name 長度不可超過 120 字元。`);
+  }
+
+  if (typeof item.url !== "string" || !item.url.trim()) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 url 為必填 https 連結。`);
+  }
+  const rawUrl = item.url.trim();
+  if (rawUrl.length > 1000) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 url 長度不可超過 1000 字元。`);
+  }
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 url 格式無效。`);
+  }
+  if (parsedUrl.protocol !== "https:") {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 url 必須為 https 連結。`);
+  }
+
+  if (!Array.isArray(item.steps)) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 steps 必須為字串陣列。`);
+  }
+  if (item.steps.length > 50) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 steps 數量不可超過 50 步。`);
+  }
+  const steps = item.steps.map((step, sIdx) => {
+    if (typeof step !== "string") {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        `${pos}的 steps[${sIdx}] 必須為字串。`
+      );
+    }
+    const trimmed = step.trim();
+    if (!trimmed) {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        `${pos}的 steps[${sIdx}] 不可為空字串。`
+      );
+    }
+    if (trimmed.length > 500) {
+      throw new AppError(
+        400,
+        "VALIDATION_ERROR",
+        `${pos}的 steps[${sIdx}] 長度不可超過 500 字元。`
+      );
+    }
+    return trimmed;
+  });
+
+  if (item.mainIngredient !== undefined && typeof item.mainIngredient !== "string") {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 mainIngredient 必須為字串。`);
+  }
+  const mainIngredient = String(item.mainIngredient ?? "未標註").trim() || "未標註";
+  if (mainIngredient.length > 500) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 mainIngredient 長度不可超過 500 字元。`);
+  }
+
+  if (item.sideIngredient !== undefined && typeof item.sideIngredient !== "string") {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 sideIngredient 必須為字串。`);
+  }
+  const sideIngredient = String(item.sideIngredient ?? "無").trim() || "無";
+  if (sideIngredient.length > 500) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 sideIngredient 長度不可超過 500 字元。`);
+  }
+
+  if (item.sauce !== undefined && typeof item.sauce !== "string") {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 sauce 必須為字串。`);
+  }
+  const sauce = String(item.sauce ?? "依個人口味調整【AI建議】").trim() || "依個人口味調整【AI建議】";
+  if (sauce.length > 1000) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 sauce 長度不可超過 1000 字元。`);
+  }
+
+  if (item.platform !== undefined && typeof item.platform !== "string") {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 platform 必須為字串。`);
+  }
+  const rawPlatform = String(item.platform || "").trim();
+  if (rawPlatform.length > 20) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 platform 長度不可超過 20 字元。`);
+  }
+  const upperPlatform = rawPlatform.toUpperCase();
+  const platform =
+    upperPlatform === "YT" || upperPlatform === "YOUTUBE"
+      ? "YT"
+      : upperPlatform === "FB" || upperPlatform === "FACEBOOK"
+        ? "FB"
+        : upperPlatform === "IG" || upperPlatform === "INSTAGRAM"
+          ? "IG"
+          : detectPlatformFromUrlSimple(parsedUrl.href);
+
+  if (item.id !== undefined && typeof item.id !== "string") {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 id 必須為字串。`);
+  }
+  const id = String(item.id || "").trim();
+  if (id.length > 120) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 id 長度不可超過 120 字元。`);
+  }
+
+  if (item.createdAt !== undefined && typeof item.createdAt !== "string") {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 createdAt 必須為字串。`);
+  }
+  const createdAtRaw = String(item.createdAt || "").trim();
+  if (createdAtRaw.length > 50) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 createdAt 長度不可超過 50 字元。`);
+  }
+  if (createdAtRaw && Number.isNaN(Date.parse(createdAtRaw))) {
+    throw new AppError(400, "VALIDATION_ERROR", `${pos}的 createdAt 必須為有效的日期時間字串。`);
+  }
+
+  return {
+    id,
+    name,
+    mainIngredient,
+    sideIngredient,
+    sauce,
+    steps,
+    platform,
+    url: parsedUrl.href,
+    createdAt: createdAtRaw || new Date().toISOString(),
+  };
+}
+
+async function readImportedRecipes() {
+  try {
+    const raw = await fsp.readFile(IMPORTED_RECIPES_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed?.recipes) ? parsed.recipes : [];
+  } catch (err) {
+    if (err?.code === "ENOENT") return [];
+    throw err;
+  }
+}
+
+async function writeImportedRecipes(recipes) {
+  await fsp.mkdir(SYNC_DIR, { recursive: true });
+  const tmpFile = `${IMPORTED_RECIPES_FILE}.tmp`;
+  await fsp.writeFile(
+    tmpFile,
+    JSON.stringify({ updatedAt: new Date().toISOString(), recipes }, null, 2),
+    "utf8"
+  );
+  await fsp.rename(tmpFile, IMPORTED_RECIPES_FILE);
+}
+
+async function handleImportRecipes(req, res) {
+  checkImportRateLimit(getClientIp(req));
+  verifyImportToken(req);
+
+  const body = await readJsonBody(req, IMPORT_MAX_BODY_BYTES);
+  if (!body || !Array.isArray(body.recipes)) {
+    throw new AppError(400, "VALIDATION_ERROR", "請求內容必須包含 recipes 陣列。");
+  }
+  if (body.recipes.length === 0) {
+    throw new AppError(400, "VALIDATION_ERROR", "recipes 陣列不可為空。");
+  }
+  if (body.recipes.length > IMPORT_MAX_RECIPES_PER_BATCH) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      `單次最多匯入 ${IMPORT_MAX_RECIPES_PER_BATCH} 道食譜。`
+    );
+  }
+
+  const validated = body.recipes.map((item, idx) => validateAndNormalizeImportRecipe(item, idx));
+  const existing = await readImportedRecipes();
+  const existingUrls = new Set(existing.map((r) => String(r?.url || "").trim()).filter(Boolean));
+  const existingIds = new Set(existing.map((r) => String(r?.id || "").trim()).filter(Boolean));
+
+  let added = 0;
+  let skipped = 0;
+  const newlyAdded = [];
+
+  for (const recipe of validated) {
+    if (existingUrls.has(recipe.url)) {
+      skipped++;
+      continue;
+    }
+    existingUrls.add(recipe.url);
+
+    let finalId = recipe.id;
+    if (!finalId || existingIds.has(finalId)) {
+      finalId = crypto.randomUUID();
+    }
+    existingIds.add(finalId);
+
+    newlyAdded.push({ ...recipe, id: finalId });
+    added++;
+  }
+
+  const updated = [...newlyAdded, ...existing];
+  if (added > 0) {
+    await writeImportedRecipes(updated);
+  }
+
+  sendJson(res, 200, { added, skipped, total: updated.length });
+}
+
+async function handleGetImportedRecipes(res) {
+  const recipes = await readImportedRecipes();
+  sendJson(res, 200, { recipes });
+}
+
 async function serveStatic(req, res) {
   const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
   const relative = STATIC_FILES.get(urlPath);
@@ -619,6 +889,16 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/analyze-video") {
       if (req.method !== "POST") throw new AppError(405, "METHOD_NOT_ALLOWED", "Method Not Allowed");
       await handleAnalyzeVideo(req, res);
+      return;
+    }
+    if (pathname === "/api/import-recipes") {
+      if (req.method !== "POST") throw new AppError(405, "METHOD_NOT_ALLOWED", "Method Not Allowed");
+      await handleImportRecipes(req, res);
+      return;
+    }
+    if (pathname === "/api/imported-recipes") {
+      if (req.method !== "GET") throw new AppError(405, "METHOD_NOT_ALLOWED", "Method Not Allowed");
+      await handleGetImportedRecipes(res);
       return;
     }
     if (pathname === "/api/sync") {
