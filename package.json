@@ -1,0 +1,12 @@
+{
+  "name": "ai-recipe-vault",
+  "version": "2.0.0",
+  "description": "AI 跨平台食譜整合庫：支援 YouTube、Instagram、Facebook 影片直接看片解析與食材反向搜尋",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

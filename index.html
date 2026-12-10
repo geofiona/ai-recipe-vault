@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI 跨平台食譜整合庫｜家常料理備料搜尋助手</title>
+  <meta
+    name="description"
+    content="整合 YouTube、Facebook、Instagram 食譜，透過 Gemini AI 直接看影片整理真實食材、醬汁與料理步驟，煮菜不用一直按暫停。"
+  />
+  <meta name="theme-color" content="#c85a32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AI 食譜櫃" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- 頂部溫馨廚房導覽列 -->
+    <header class="site-header">
+      <div class="brand-block">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 11C14 9 15.5 7.5 15.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M20 10C20 7.8 21.5 6.5 21.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M26 11C26 9 27.5 7.5 27.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M8 18H32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M6 18H9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M31 18H34" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M10 18V24.5C10 29.5 14 33 20 33C26 33 30 29.5 30 24.5V18" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M15 24.5C16.5 26 18.2 26.5 20 26.5C21.8 26.5 23.5 26 25 24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="site-title">AI 跨平台食譜整合庫</h1>
+          <p class="site-subtitle">影片轉文字逐步驟，備料一秒搜食材、下廚免按暫停</p>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="資料與設定工具列">
+        <button type="button" id="syncBtn" class="btn btn-sync" aria-haspopup="dialog" aria-controls="syncModal" title="設定同步碼，讓電腦與手機自動同步食譜">
+          <span class="key-status-dot" id="syncStatusDot" aria-hidden="true"></span>
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16 10A6 6 0 0 0 5.5 6M4 4.5V7.5H7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 10A6 6 0 0 0 14.5 14M16 15.5V12.5H13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>雲端同步</span>
+        </button>
+
+        <button type="button" id="installAppBtn" class="btn btn-install" title="將此網頁安裝到手機桌面當作 App 使用">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="5" y="2.5" width="10" height="15" rx="2.2" stroke="currentColor" stroke-width="1.7" />
+            <path d="M10 6.5V11.5M10 11.5L7.8 9.3M10 11.5L12.2 9.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="10" cy="14.5" r="0.9" fill="currentColor" />
+          </svg>
+          <span>安裝到手機</span>
+        </button>
+
+        <button type="button" id="exportBtn" class="btn btn-secondary" title="下載所有食譜為 JSON 備份檔">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 3V12.5M10 12.5L6.5 9M10 12.5L13.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3.5 13.5V15.5C3.5 16.3284 4.17157 17 5 17H15C15.8284 17 16.5 16.3284 16.5 15.5V13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span>匯出備份</span>
+        </button>
+
+        <button type="button" id="importBtn" class="btn btn-secondary" title="從 JSON 備份檔匯入還原食譜">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 13V3.5M10 3.5L6.5 7M10 3.5L13.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3.5 13.5V15.5C3.5 16.3284 4.17157 17 5 17H15C15.8284 17 16.5 16.3284 16.5 15.5V13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span>匯入還原</span>
+        </button>
+        <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+
+        <button type="button" id="apiKeyBtn" class="btn btn-key" aria-haspopup="dialog" aria-controls="apiKeyModal">
+          <span class="key-status-dot" id="apiKeyStatusDot" aria-hidden="true"></span>
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="7.5" cy="10" r="3.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="M11 10H17.5M15 10V12.5M17.5 10V12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>API Key 設定</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- 區塊一：智慧食譜解析輸入區 -->
+      <section class="intake-panel" aria-labelledby="intakeHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="intakeHeading" class="panel-title">智慧食譜解析輸入區</h2>
+            <p class="panel-desc">貼上 YouTube、Instagram 或 Facebook 的影片連結，AI 直接看影片，整理出真正的食材、醬汁與步驟。</p>
+          </div>
+          <div class="intake-helpers">
+            <button type="button" id="fillSampleBtn" class="link-btn">填入測試貼文</button>
+            <button type="button" id="clearInputBtn" class="link-btn link-btn-muted">清空</button>
+          </div>
+        </div>
+
+        <label for="recipeInput" class="sr-only">食譜連結或貼文內容</label>
+        <textarea
+          id="recipeInput"
+          class="intake-textarea"
+          rows="4"
+          placeholder="貼上影片連結，例如：&#10;https://www.instagram.com/reel/...&#10;https://www.facebook.com/reel/...&#10;https://youtu.be/..."
+        ></textarea>
+
+        <!-- 多模態影片與截圖上傳區 -->
+        <div class="media-upload-bar" id="mediaDropZone">
+          <div class="media-upload-left">
+            <button type="button" id="mediaUploadBtn" class="btn btn-media">
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="2.5" y="4" width="15" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7" />
+                <path d="M8.5 7.5L13 10L8.5 12.5V7.5Z" fill="currentColor" />
+              </svg>
+              <span>改用截圖或影片檔（備用）</span>
+            </button>
+            <input
+              type="file"
+              id="mediaFileInput"
+              accept="video/*,image/*"
+              multiple
+              hidden
+            />
+            <span class="media-upload-note">
+              連結分析不成功時使用：最多 6 張截圖，或 20MB 內的影片檔
+            </span>
+          </div>
+          <button type="button" id="clearMediaBtn" class="link-btn link-btn-muted" hidden>移除附件</button>
+        </div>
+
+        <div id="mediaPreviewList" class="media-preview-list" hidden></div>
+
+        <div class="intake-footer">
+          <div class="intake-hint">
+            <span class="model-tag">Gemini 3.5 Flash Lite</span>
+            <span id="intakeStatusText">整理影片裡真正的做法，煮菜不用一直按暫停。</span>
+          </div>
+
+          <button type="button" id="analyzeBtn" class="btn btn-primary btn-analyze">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">✨ AI 自動分析並建檔</span>
+          </button>
+        </div>
+
+        <div id="analyzeFeedback" class="feedback-banner" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- 區塊二：食材與菜名即時搜尋區 -->
+      <section class="search-panel" aria-labelledby="searchHeading">
+        <h2 id="searchHeading" class="sr-only">食材與菜名即時搜尋區</h2>
+        <div class="search-box-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2" />
+            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="輸入現有食材、配料、醬汁或菜名（例如：豬肉片、九層塔、麻油）..."
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="search-clear-btn" aria-label="清除搜尋關鍵字" hidden>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 6L14 14M14 6L6 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="quick-filter-row" role="group" aria-label="常用食材快捷篩選">
+          <span class="filter-label">常用快捷篩選：</span>
+          <div class="filter-chips" id="quickFilterChips">
+            <button type="button" class="filter-chip is-active" data-filter="" data-chip-id="all">全部顯示</button>
+            <button type="button" class="filter-chip" data-filter="豬肉片" data-chip-id="pork">#豬肉片</button>
+            <button type="button" class="filter-chip" data-filter="雞腿" data-chip-id="chicken">#雞腿</button>
+            <button type="button" class="filter-chip" data-filter="豆腐" data-chip-id="tofu">#豆腐</button>
+            <button type="button" class="filter-chip" data-filter="蛋" data-chip-id="egg">#蛋料理</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 區塊三：食譜卡片清單 -->
+      <section class="library-section" aria-labelledby="libraryHeading">
+        <div class="library-bar">
+          <div class="library-bar-left">
+            <h2 id="libraryHeading" class="library-heading">我的家常食譜櫃</h2>
+            <p id="resultSummary" class="result-summary" aria-live="polite"></p>
+          </div>
+          <div class="view-toggle" id="viewModeToggle" role="group" aria-label="檢視模式切換">
+            <button type="button" class="view-toggle-btn is-active" data-view="grid" aria-pressed="true">⊞ 九宮格</button>
+            <button type="button" class="view-toggle-btn" data-view="detail" aria-pressed="false">☰ 完整展開</button>
+          </div>
+        </div>
+
+        <div id="recipeGrid" class="recipe-grid is-compact-grid"></div>
+
+        <!-- 無搜尋結果或空清單狀態 -->
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" fill="#F5E9D3" />
+              <path d="M21 37H43C43 43 38.5 47 32 47C25.5 47 21 43 21 37Z" stroke="#C85A32" stroke-width="2.5" stroke-linejoin="round" />
+              <path d="M18 37H46" stroke="#C85A32" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M26 27C26 24.5 27.5 23.5 27.5 21" stroke="#A67C52" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M32 25C32 22.5 33.5 21.5 33.5 19" stroke="#A67C52" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M38 27C38 24.5 39.5 23.5 39.5 21" stroke="#A67C52" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 id="emptyTitle" class="empty-title">找不到符合條件的食譜</h3>
+          <p id="emptyDesc" class="empty-desc">試試看更換其他食材關鍵字，或點擊下方按鈕恢復顯示全部收藏。</p>
+          <div class="empty-actions">
+            <button type="button" id="resetFilterBtn" class="btn btn-secondary">顯示全部食譜</button>
+            <button type="button" id="restoreSamplesBtn" class="btn btn-primary" hidden>載入 2 道預設範例食譜</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>資料皆儲存在本機瀏覽器 <code>localStorage</code>，支援離線瀏覽與安裝至手機主畫面，建議定期匯出 JSON 備份同步跨裝置。</p>
+    </footer>
+  </div>
+
+  <!-- 專注下廚模式彈窗（防休眠＋特大字體＋逐步驟打勾） -->
+  <div id="cookingModal" class="modal-backdrop cooking-backdrop" role="dialog" aria-modal="true" aria-labelledby="cookingModalTitle" hidden>
+    <div class="modal-card cooking-card">
+      <div class="cooking-header">
+        <div class="cooking-title-wrap">
+          <div class="cooking-badges">
+            <span id="cookingPlatformBadge" class="platform-badge">YT</span>
+            <span id="wakeLockBadge" class="wakelock-badge">螢幕常亮準備中</span>
+          </div>
+          <h3 id="cookingModalTitle" class="cooking-title"></h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="cookingModal" aria-label="離開料理模式">&times;</button>
+      </div>
+
+      <div class="cooking-body">
+        <div class="cooking-section">
+          <div class="cooking-section-head">
+            <h4 class="cooking-section-title">備料確認清單（點擊即可打勾）</h4>
+            <button type="button" id="resetCookingChecksBtn" class="link-btn link-btn-muted">重設全部打勾</button>
+          </div>
+          <div id="cookingIngredientsChips" class="prep-chips"></div>
+        </div>
+
+        <div id="cookingSauceWrap" class="cooking-section"></div>
+
+        <div class="cooking-section">
+          <div class="cooking-section-head">
+            <h4 class="cooking-section-title">料理步驟（點一下標記完成，免按影片暫停）</h4>
+            <span id="cookingProgressText" class="cooking-progress-text"></span>
+          </div>
+          <div class="cooking-progress-bar" aria-hidden="true">
+            <div id="cookingProgressFill" class="cooking-progress-fill"></div>
+          </div>
+          <ol id="cookingStepsList" class="cooking-steps-list"></ol>
+        </div>
+      </div>
+
+      <div class="modal-footer cooking-footer">
+        <a id="cookingWatchLink" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">觀看原影片</a>
+        <button type="button" class="btn btn-primary" data-close-modal="cookingModal">完成料理</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 安裝到手機教學彈窗 -->
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="installModalTitle" class="modal-title">安裝到手機主畫面（PWA App）</h3>
+        <button type="button" class="modal-close" data-close-modal="installModal" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="installLocalWarning" class="install-warning" hidden>
+          您目前正在電腦本機檢視（<code>127.0.0.1</code> 或本機檔案）。請先將專案資料夾內的 <code>deploy-web</code> 拖曳到免費靜態空間（如 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer">Netlify Drop</a>）取得 <code>https://</code> 網址，再用手機打開該網址即可安裝！
+        </p>
+
+        <div id="nativeInstallWrap" class="native-install-wrap" hidden>
+          <p class="modal-desc">您的瀏覽器支援一鍵安裝，點擊下方按鈕即可直接下載安裝到桌面！</p>
+          <button type="button" id="triggerNativeInstallBtn" class="btn btn-primary" style="width: 100%;">立即安裝「AI 食譜櫃」到裝置</button>
+        </div>
+
+        <div class="install-guide-grid">
+          <div class="install-guide-box">
+            <h4>iPhone（Safari 瀏覽器）</h4>
+            <ol>
+              <li>用 <strong>Safari</strong> 開啟本網頁的正式 <code>https://</code> 網址。</li>
+              <li>點擊畫面最下方的 <strong>「分享」</strong> 圖示（方框加上箭頭）。</li>
+              <li>往下滑點選 <strong>「加入主畫面」</strong> → 右上角按「新增」即完成！</li>
+            </ol>
+          </div>
+          <div class="install-guide-box">
+            <h4>Android（Chrome 瀏覽器）</h4>
+            <ol>
+              <li>用 <strong>Chrome</strong> 開啟本網頁的正式 <code>https://</code> 網址。</li>
+              <li>點擊右上角 <strong>「⋮」</strong> 選單。</li>
+              <li>點選 <strong>「安裝應用程式」</strong>（或「加到主畫面」）即完成！</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="field-help" style="margin: 0;">安裝後支援全螢幕開啟、離線查看已存食譜與防休眠料理模式。</span>
+        <button type="button" class="btn btn-primary" data-close-modal="installModal">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 雲端同步碼設定彈窗 -->
+  <div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="syncModalTitle" class="modal-title">電腦／手機跨裝置同步</h3>
+        <button type="button" class="modal-close" data-close-modal="syncModal" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          不用註冊帳號密碼！只要在電腦與手機輸入<strong>同一組同步碼</strong>，兩邊新增或刪除的食譜就會自動同步。
+        </p>
+        <label for="syncCodeInput" class="field-label">我的同步碼（3～50 字，建議英文＋數字）</label>
+        <div class="key-input-group">
+          <input
+            type="text"
+            id="syncCodeInput"
+            class="field-input"
+            placeholder="例如：amy-kitchen-888"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" id="generateSyncCodeBtn" class="btn-icon-text">隨機產生</button>
+          <button type="button" id="copySyncCodeBtn" class="btn-icon-text">複製</button>
+        </div>
+        <p id="syncModalStatusText" class="field-help">
+          目前尚未開啟雲端同步（食譜僅儲存在本機裝置）。
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="disableSyncBtn" class="btn btn-ghost" hidden>停止同步</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="syncModal">取消</button>
+          <button type="button" id="saveSyncBtn" class="btn btn-primary">開啟並立即同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 金鑰申請教學彈窗 -->
+  <div id="keyGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyGuideModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="keyGuideModalTitle" class="modal-title">免費申請 Gemini 金鑰</h3>
+        <button type="button" class="modal-close" data-close-modal="keyGuideModal" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          AI 看影片需要一把您自己的 Google Gemini 金鑰。<strong>完全免費、不用綁信用卡</strong>，約 1 分鐘就能完成。
+        </p>
+        <ol class="key-guide-steps">
+          <li>點下方「打開 Google AI Studio」，用您的 Google 帳號登入。</li>
+          <li>第一次使用會出現服務條款，勾選同意後按「繼續」。</li>
+          <li>點右上角的 <strong>「Create API key」</strong>（建立 API 金鑰）。如果要求選擇專案，選預設的就好。</li>
+          <li>畫面出現一串 <code>AIza</code> 開頭的金鑰後，點旁邊的<strong>複製</strong>圖示。</li>
+          <li>回到這裡，點「我已複製，去貼上」，把金鑰貼進去按「儲存金鑰」。</li>
+        </ol>
+        <div class="key-guide-note">
+          金鑰只會存在您自己的手機或電腦裡，不會上傳保存。請不要把金鑰傳給別人，別人拿到就能用掉您的免費額度。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">打開 Google AI Studio</a>
+        <button type="button" id="keyGuideDoneBtn" class="btn btn-primary">我已複製，去貼上</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key 設定彈窗 -->
+  <div id="apiKeyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apiKeyModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="apiKeyModalTitle" class="modal-title">Gemini API Key 設定</h3>
+        <button type="button" class="modal-close" data-close-modal="apiKeyModal" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          金鑰僅儲存於您的瀏覽器本機 <code>localStorage</code>，分析食譜時會由前端直接呼叫 Google Gemini API（<code>gemini-3.5-flash-lite</code>）。
+        </p>
+        <label for="apiKeyInput" class="field-label">Gemini API Key</label>
+        <div class="key-input-group">
+          <input
+            type="password"
+            id="apiKeyInput"
+            class="field-input"
+            placeholder="請貼上您的 Gemini API Key"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" id="toggleKeyVisibilityBtn" class="btn-icon-text" aria-label="顯示或隱藏金鑰">顯示</button>
+        </div>
+        <p class="field-help">
+          還沒有金鑰？<button type="button" id="openKeyGuideFromSettingsBtn" class="inline-link-btn">看免費申請教學（約 1 分鐘）</button>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="resetApiKeyBtn" class="btn btn-ghost">重設為預設值</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="apiKeyModal">取消</button>
+          <button type="button" id="saveApiKeyBtn" class="btn btn-primary">儲存金鑰</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 刪除確認彈窗 -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle" class="modal-title">確認刪除食譜</h3>
+        <button type="button" class="modal-close" data-close-modal="deleteModal" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">確定要將「<strong id="deleteRecipeName"></strong>」從食譜櫃移除嗎？此操作無法復原。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="deleteModal">取消</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">確認刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 匯入模式選擇彈窗 -->
+  <div id="importModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="importModalTitle" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="importModalTitle" class="modal-title">匯入 JSON 備份檔</h3>
+        <button type="button" class="modal-close" data-close-modal="importModal" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="importSummaryText" class="modal-desc"></p>
+      </div>
+      <div class="modal-footer modal-footer-stack">
+        <button type="button" id="importMergeBtn" class="btn btn-primary">合併匯入（保留現有食譜）</button>
+        <button type="button" id="importReplaceBtn" class="btn btn-secondary">覆蓋還原（取代現有資料）</button>
+        <button type="button" class="btn btn-ghost" data-close-modal="importModal">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
