@@ -61,6 +61,7 @@
     apiKey: DEFAULT_API_KEY,
     searchQuery: "",
     activeChipId: "all",
+    activeChipKeywords: [],
     isAnalyzing: false,
     pendingDeleteId: null,
     pendingImportRecipes: null,
@@ -1377,6 +1378,29 @@
   }
 
   function filterRecipes() {
+    if (state.activeChipId === "egg") {
+      return state.recipes.filter((recipe) => {
+        const cleaned = `${recipe.name} ${recipe.mainIngredient}`
+          .replace(/雞蛋豆腐|蛋白質/g, "")
+          .toLowerCase();
+        return cleaned.includes("蛋");
+      });
+    }
+
+    if (state.activeChipKeywords.length > 0) {
+      return state.recipes.filter((recipe) => {
+        const searchable = [
+          recipe.name,
+          recipe.mainIngredient,
+          recipe.sideIngredient,
+          recipe.sauce,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return state.activeChipKeywords.some((kw) => searchable.includes(kw.toLowerCase()));
+      });
+    }
+
     const terms = getSearchTerms(state.searchQuery);
     if (!terms.length) return state.recipes;
 
@@ -1640,7 +1664,10 @@
 
   function renderRecipes() {
     const filtered = filterRecipes();
-    const terms = getSearchTerms(state.searchQuery);
+    const terms =
+      state.activeChipKeywords.length > 0
+        ? state.activeChipKeywords
+        : getSearchTerms(state.searchQuery);
     const totalCount = state.recipes.length;
     const matchCount = filtered.length;
 
@@ -1911,6 +1938,7 @@
       if (state.searchQuery.trim() !== "") {
         state.searchQuery = "";
         state.activeChipId = "all";
+        state.activeChipKeywords = [];
         el.searchInput.value = "";
       }
 
@@ -2015,12 +2043,14 @@
     el.searchInput.addEventListener("input", () => {
       state.searchQuery = el.searchInput.value;
       state.activeChipId = state.searchQuery.trim() === "" ? "all" : "";
+      state.activeChipKeywords = [];
       renderRecipes();
     });
 
     el.clearSearchBtn.addEventListener("click", () => {
       state.searchQuery = "";
       state.activeChipId = "all";
+      state.activeChipKeywords = [];
       el.searchInput.value = "";
       renderRecipes();
       el.searchInput.focus();
@@ -2032,7 +2062,11 @@
       if (!chip) return;
 
       const filterValue = chip.dataset.filter || "";
+      const keywordsRaw = chip.dataset.keywords || "";
       state.activeChipId = chip.dataset.chipId || "all";
+      state.activeChipKeywords = keywordsRaw
+        ? keywordsRaw.split("|").map((k) => k.trim()).filter(Boolean)
+        : [];
       state.searchQuery = filterValue;
       el.searchInput.value = filterValue;
       renderRecipes();
@@ -2042,6 +2076,7 @@
     el.resetFilterBtn.addEventListener("click", () => {
       state.searchQuery = "";
       state.activeChipId = "all";
+      state.activeChipKeywords = [];
       el.searchInput.value = "";
       renderRecipes();
     });
