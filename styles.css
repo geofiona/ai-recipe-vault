@@ -850,6 +850,28 @@ button {
   margin-right: 5px;
 }
 
+.compact-match-hint {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.compact-match-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #844c14;
+  background-color: #fff2d6;
+  border: 1px solid #e7c98f;
+  border-radius: 5px;
+  padding: 0 5px;
+  margin-right: 5px;
+}
+
 .compact-meta-row {
   margin-top: auto;
   display: flex;

@@ -1386,7 +1386,6 @@
         recipe.mainIngredient,
         recipe.sideIngredient,
         recipe.sauce,
-        (recipe.steps || []).join(" "),
         recipe.platform,
         getPlatformDisplayName(recipe.platform),
       ]
@@ -1471,10 +1470,37 @@
     renderRecipes();
   }
 
+  function getCompactSearchMatchHint(recipe, terms) {
+    if (!terms.length) return "";
+    const inNameOrMain = terms.every((t) =>
+      `${recipe.name} ${recipe.mainIngredient}`.toLowerCase().includes(t)
+    );
+    if (inNameOrMain) return "";
+
+    const sideLower = String(recipe.sideIngredient || "").toLowerCase();
+    if (terms.some((t) => sideLower.includes(t))) {
+      return `<div class="compact-match-hint"><span class="compact-match-label">配料命中</span>${highlightText(
+        recipe.sideIngredient,
+        terms
+      )}</div>`;
+    }
+
+    const sauceLower = String(recipe.sauce || "").toLowerCase();
+    if (terms.some((t) => sauceLower.includes(t))) {
+      return `<div class="compact-match-hint"><span class="compact-match-label">醬汁命中</span>${highlightText(
+        recipe.sauce.replace(/【AI建議】/g, "").trim(),
+        terms
+      )}</div>`;
+    }
+
+    return "";
+  }
+
   function createCompactRecipeCardHTML(recipe, terms) {
     const isNew = recipe.id === state.newlyAddedId;
     const stepCount = Array.isArray(recipe.steps) ? recipe.steps.length : 0;
     const hasAiSauce = recipe.sauce.includes("【AI建議】");
+    const matchHintHtml = getCompactSearchMatchHint(recipe, terms);
 
     const watchBtnHtml = recipe.url
       ? `<a class="btn btn-watch btn-icon-only" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer" title="觀看原影片" aria-label="觀看原影片">
@@ -1500,6 +1526,7 @@
           <div class="compact-ingredients">
             <span class="compact-ingredients-label">主食材</span>${highlightText(recipe.mainIngredient, terms)}
           </div>
+          ${matchHintHtml}
 
           <div class="compact-meta-row">
             <span class="compact-pill">${stepCount > 0 ? `${stepCount} 步驟` : "無步驟"}</span>
