@@ -393,6 +393,52 @@
     }
   }
 
+  async function pullImportedRecipesFromServer() {
+    if (window.location.protocol === "file:") return false;
+    try {
+      const res = await fetch("./api/imported-recipes");
+      if (!res.ok) return false;
+      const data = await res.json();
+      const incoming = Array.isArray(data?.recipes)
+        ? data.recipes.map((item) => normalizeRecipe(item)).filter(Boolean)
+        : [];
+      if (!incoming.length) return true;
+
+      const existingUrls = new Set(
+        state.recipes.map((r) => String(r.url || "").trim()).filter(Boolean)
+      );
+      const existingIds = new Set(
+        state.recipes.map((r) => String(r.id || "").trim()).filter(Boolean)
+      );
+
+      const newAdditions = [];
+      for (const recipe of incoming) {
+        const cleanUrl = String(recipe.url || "").trim();
+        if (cleanUrl && existingUrls.has(cleanUrl)) {
+          continue;
+        }
+        if (cleanUrl) existingUrls.add(cleanUrl);
+
+        const finalRecipe = { ...recipe };
+        if (!finalRecipe.id || existingIds.has(finalRecipe.id)) {
+          finalRecipe.id = generateId();
+        }
+        existingIds.add(finalRecipe.id);
+        newAdditions.push(finalRecipe);
+      }
+
+      if (newAdditions.length > 0) {
+        state.recipes = [...newAdditions, ...state.recipes];
+        saveRecipes();
+        renderRecipes();
+        showToast(`已自動匯入 ${newAdditions.length} 道新食譜！`, "success");
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function openSyncModal() {
     el.syncCodeInput.value = state.syncCode;
     el.disableSyncBtn.hidden = !state.syncCode;
@@ -2035,14 +2081,15 @@
       renderCookingModalContent();
     });
 
-    document.addEventListener("visibilitychange", () => {
+    document.addEventListener("visibilitychange", async () => {
       if (document.visibilityState === "visible") {
         if (!el.cookingModal.hidden) {
           requestScreenWakeLock();
         }
         if (state.syncCode) {
-          pullSyncFromServer(true);
+          await pullSyncFromServer(true);
         }
+        await pullImportedRecipesFromServer();
       }
     });
 
@@ -2173,7 +2220,7 @@
      初始化
      ======================================================================== */
 
-  function init() {
+  async function init() {
     registerServiceWorker();
     setupPwaInstall();
     state.apiKey = loadApiKey();
@@ -2185,8 +2232,9 @@
     renderRecipes();
     bindEvents();
     if (state.syncCode) {
-      pullSyncFromServer(true);
+      await pullSyncFromServer(true);
     }
+    await pullImportedRecipesFromServer();
   }
 
   init();
