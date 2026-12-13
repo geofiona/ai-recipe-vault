@@ -7,6 +7,7 @@
     SYNC_CODE: "ai_recipe_vault_sync_code_v1",
     SYNC_UPDATED_AT: "ai_recipe_vault_sync_updated_at_v1",
     VIEW_MODE: "ai_recipe_vault_view_mode_v1",
+    IMPORT_TOKEN: "ai_recipe_vault_import_token_v1",
   };
 
   const DEFAULT_API_KEY = "你的_GEMINI_API_KEY";
@@ -120,6 +121,13 @@
     syncModalStatusText: document.getElementById("syncModalStatusText"),
     disableSyncBtn: document.getElementById("disableSyncBtn"),
     saveSyncBtn: document.getElementById("saveSyncBtn"),
+
+    museImportBtn: document.getElementById("museImportBtn"),
+    musePromptModal: document.getElementById("musePromptModal"),
+    museTokenInput: document.getElementById("museTokenInput"),
+    toggleMuseTokenBtn: document.getElementById("toggleMuseTokenBtn"),
+    musePromptPreview: document.getElementById("musePromptPreview"),
+    copyMusePromptBtn: document.getElementById("copyMusePromptBtn"),
 
     exportBtn: document.getElementById("exportBtn"),
     importBtn: document.getElementById("importBtn"),
@@ -1813,7 +1821,7 @@
      ======================================================================== */
 
   function getAllModals() {
-    return [el.apiKeyModal, el.keyGuideModal, el.syncModal, el.deleteModal, el.importModal, el.cookingModal, el.installModal];
+    return [el.apiKeyModal, el.keyGuideModal, el.syncModal, el.musePromptModal, el.deleteModal, el.importModal, el.cookingModal, el.installModal];
   }
 
   function openModal(modalEl) {
@@ -1829,6 +1837,72 @@
     const anyOpen = getAllModals().some((m) => !m.hidden);
     if (!anyOpen) {
       document.body.style.overflow = "";
+    }
+  }
+
+  function openMusePromptModal() {
+    let savedToken = "";
+    try {
+      savedToken = (localStorage.getItem(STORAGE_KEYS.IMPORT_TOKEN) || "").trim();
+    } catch {
+      savedToken = "";
+    }
+    el.museTokenInput.value = savedToken;
+    el.museTokenInput.type = "password";
+    el.toggleMuseTokenBtn.textContent = "顯示";
+    updateMusePromptPreview();
+    openModal(el.musePromptModal);
+  }
+
+  function buildMusePromptText(token) {
+    const cleanToken = (token || "").trim() || "<請填入你的 IMPORT_TOKEN>";
+    const baseUrl = window.location.origin && window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "https://ai-recipe-vault.onrender.com";
+    return [
+      "請把我剛剛整理（或接下來提供的 IG／FB 收藏）食譜，直接透過以下 API 自動匯入到我的「AI 跨平台食譜整合庫」網站：",
+      "",
+      `POST ${baseUrl}/api/import-recipes`,
+      "Headers:",
+      `Authorization: Bearer ${cleanToken}`,
+      "Content-Type: application/json",
+      "",
+      "Body JSON 格式（請用台灣繁體中文）：",
+      '{',
+      '  "recipes": [',
+      '    {',
+      '      "name": "料理名稱",',
+      '      "mainIngredient": "主要食材（用頓號分隔）",',
+      '      "sideIngredient": "配料與辛香料（若無填無）",',
+      '      "sauce": "醬汁與調味料比例",',
+      '      "steps": ["步驟一", "步驟二"],',
+      '      "platform": "IG 或 FB 或 YT",',
+      '      "url": "https://原始食譜連結"',
+      '    }',
+      '  ]',
+      '}',
+      "",
+      "送出完成後請告訴我新增了幾道、跳過幾道，我再回網站重新整理即可！",
+    ].join("\n");
+  }
+
+  function updateMusePromptPreview() {
+    el.musePromptPreview.value = buildMusePromptText(el.museTokenInput.value);
+  }
+
+  async function copyMusePromptToClipboard() {
+    const text = el.musePromptPreview.value;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        el.musePromptPreview.select();
+        document.execCommand("copy");
+      }
+      showToast("已複製給 Muse 的匯入指令！直接貼到 Muse 對話框就能自動匯入。", "success");
+    } catch {
+      el.musePromptPreview.select();
+      showToast("請手動按 Ctrl+C 複製上方指令文字。", "info");
     }
   }
 
@@ -2345,6 +2419,36 @@
     el.importFileInput.addEventListener("change", handleImportFileSelected);
     el.importMergeBtn.addEventListener("click", () => applyImport("merge"));
     el.importReplaceBtn.addEventListener("click", () => applyImport("replace"));
+
+    // Muse 一鍵匯入指令
+    if (el.museImportBtn) {
+      el.museImportBtn.addEventListener("click", openMusePromptModal);
+    }
+    if (el.museTokenInput) {
+      el.museTokenInput.addEventListener("input", () => {
+        try {
+          const val = el.museTokenInput.value.trim();
+          if (val) {
+            localStorage.setItem(STORAGE_KEYS.IMPORT_TOKEN, val);
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.IMPORT_TOKEN);
+          }
+        } catch {
+          // ignore storage errors
+        }
+        updateMusePromptPreview();
+      });
+    }
+    if (el.toggleMuseTokenBtn) {
+      el.toggleMuseTokenBtn.addEventListener("click", () => {
+        const isPassword = el.museTokenInput.type === "password";
+        el.museTokenInput.type = isPassword ? "text" : "password";
+        el.toggleMuseTokenBtn.textContent = isPassword ? "隱藏" : "顯示";
+      });
+    }
+    if (el.copyMusePromptBtn) {
+      el.copyMusePromptBtn.addEventListener("click", copyMusePromptToClipboard);
+    }
 
     // 通用彈窗關閉
     document.addEventListener("click", (event) => {

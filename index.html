@@ -21,7 +21,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261213b" />
+  <link rel="stylesheet" href="styles.css?v=20261213c" />
 </head>
 <body>
   <div class="page-shell">
@@ -75,6 +75,14 @@
             <path d="M4 10A6 6 0 0 0 14.5 14M16 15.5V12.5H13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span>雲端同步</span>
+        </button>
+
+        <button type="button" id="museImportBtn" class="btn btn-secondary" aria-haspopup="dialog" aria-controls="musePromptModal" title="一鍵複製給 Muse 的自動匯入指令">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="6" y="3" width="10" height="12" rx="2" stroke="currentColor" stroke-width="1.7" />
+            <path d="M4 7V15C4 16.1046 4.89543 17 6 17H13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span>Muse 匯入指令</span>
         </button>
 
         <button type="button" id="installAppBtn" class="btn btn-install" title="將此網頁安裝到手機桌面當作 App 使用">
@@ -493,9 +501,43 @@
     </div>
   </div>
 
+  <!-- Muse 一鍵匯入指令彈窗 -->
+  <div id="musePromptModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="musePromptModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="musePromptModalTitle" class="modal-title">一鍵複製給 Muse 的匯入指令</h3>
+        <button type="button" class="modal-close" data-close-modal="musePromptModal" aria-label="關閉視窗">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          忘記網址與指令沒關係！只要按下方「一鍵複製」，貼給 Muse，它就能直接把你 IG／FB 收藏的食譜送進這個網站。
+        </p>
+
+        <label for="museTokenInput" class="input-label">你的 IMPORT_TOKEN（選填，僅儲存在本機瀏覽器）</label>
+        <div class="key-input-row">
+          <input
+            type="password"
+            id="museTokenInput"
+            class="text-input"
+            placeholder="貼上一次就會記住，不用每次重貼"
+            autocomplete="off"
+          />
+          <button type="button" id="toggleMuseTokenBtn" class="btn btn-secondary btn-compact">顯示</button>
+        </div>
+
+        <label for="musePromptPreview" class="input-label" style="margin-top: 14px;">複製後直接貼給 Muse 的指令內容</label>
+        <textarea id="musePromptPreview" class="muse-prompt-textarea" rows="10" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="musePromptModal">關閉</button>
+        <button type="button" id="copyMusePromptBtn" class="btn btn-primary">📋 一鍵複製給 Muse 的指令</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 輕量提示吐司 -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=20261213c" defer></script>
 </body>
 </html>
