@@ -278,25 +278,29 @@
       </div>
 
       <div class="cooking-body">
-        <div class="cooking-section">
-          <div class="cooking-section-head">
-            <h4 class="cooking-section-title">備料確認清單（點擊即可打勾）</h4>
-            <button type="button" id="resetCookingChecksBtn" class="link-btn link-btn-muted">重設全部打勾</button>
+        <div class="cooking-left-page">
+          <div class="cooking-section">
+            <div class="cooking-section-head">
+              <h4 class="cooking-section-title">備料確認清單（點擊即可打勾）</h4>
+              <button type="button" id="resetCookingChecksBtn" class="link-btn link-btn-muted">重設全部打勾</button>
+            </div>
+            <div id="cookingIngredientsChips" class="prep-chips"></div>
           </div>
-          <div id="cookingIngredientsChips" class="prep-chips"></div>
+
+          <div id="cookingSauceWrap" class="cooking-section"></div>
         </div>
 
-        <div id="cookingSauceWrap" class="cooking-section"></div>
-
-        <div class="cooking-section">
-          <div class="cooking-section-head">
-            <h4 class="cooking-section-title">料理步驟（點一下標記完成，免按影片暫停）</h4>
-            <span id="cookingProgressText" class="cooking-progress-text"></span>
+        <div class="cooking-right-page">
+          <div class="cooking-section">
+            <div class="cooking-section-head">
+              <h4 class="cooking-section-title">料理步驟（點一下標記完成，免按影片暫停）</h4>
+              <span id="cookingProgressText" class="cooking-progress-text"></span>
+            </div>
+            <div class="cooking-progress-bar" aria-hidden="true">
+              <div id="cookingProgressFill" class="cooking-progress-fill"></div>
+            </div>
+            <ol id="cookingStepsList" class="cooking-steps-list"></ol>
           </div>
-          <div class="cooking-progress-bar" aria-hidden="true">
-            <div id="cookingProgressFill" class="cooking-progress-fill"></div>
-          </div>
-          <ol id="cookingStepsList" class="cooking-steps-list"></ol>
         </div>
       </div>
 
