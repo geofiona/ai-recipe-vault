@@ -3,27 +3,27 @@
    ========================================================================== */
 
 :root {
-  /* 食慾感台味料理誌色彩系統（陶釉紅、焦糖醬、九層塔青、米麻紙） */
-  --bg-canvas: #f9f3e8;
-  --bg-canvas-accent: #efe3cf;
-  --bg-surface: #fffdf8;
-  --bg-surface-hover: #fff8ec;
-  --bg-sauce: #f9ebd0;
-  --bg-sauce-border: #c96e28;
+  /* 鼠尾草綠 × 奶油燕麥 × 蜂蜜杏橘（美食雜誌誌色彩系統） */
+  --bg-canvas: #faf5e8;
+  --bg-canvas-accent: #e9d4a6;
+  --bg-surface: #fcfaf2;
+  --bg-surface-hover: #f2f4e4;
+  --bg-sauce: #f5ebd2;
+  --bg-sauce-border: #d97e38;
 
-  --ink-primary: #291c14;
-  --ink-secondary: #685243;
-  --ink-muted: #937d6d;
+  --ink-primary: #2c281c;
+  --ink-secondary: #625c47;
+  --ink-muted: #8b846b;
 
-  --border-soft: #e9d9c3;
-  --border-strong: #d6be9f;
+  --border-soft: #dde0c8;
+  --border-strong: #c5cbab;
 
-  --accent-primary: #c94c24;
-  --accent-primary-hover: #ab3c19;
-  --accent-primary-soft: #fdebe4;
-  --accent-herb: #3e6c42;
-  --accent-herb-soft: #e7f3e8;
-  --accent-amber: #c7761b;
+  --accent-primary: #df823c;
+  --accent-primary-hover: #c66b27;
+  --accent-primary-soft: #fceddc;
+  --accent-herb: #6d8546;
+  --accent-herb-soft: #e9eed8;
+  --accent-amber: #c98524;
   --accent-danger: #c0392b;
   --accent-danger-soft: #fdecea;
 
@@ -79,10 +79,10 @@ body {
   color: var(--ink-primary);
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(circle at 8% -4%, rgba(226, 129, 73, 0.2), transparent 38%),
-    radial-gradient(circle at 92% 4%, rgba(235, 184, 98, 0.2), transparent 34%),
-    repeating-linear-gradient(0deg, rgba(130, 96, 62, 0.018) 0px, rgba(130, 96, 62, 0.018) 1px, transparent 1px, transparent 4px),
-    repeating-linear-gradient(90deg, rgba(130, 96, 62, 0.014) 0px, rgba(130, 96, 62, 0.014) 1px, transparent 1px, transparent 5px);
+    radial-gradient(circle at 8% -4%, rgba(232, 201, 142, 0.34), transparent 38%),
+    radial-gradient(circle at 92% 4%, rgba(143, 163, 101, 0.22), transparent 36%),
+    repeating-linear-gradient(0deg, rgba(112, 106, 76, 0.018) 0px, rgba(112, 106, 76, 0.018) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(112, 106, 76, 0.014) 0px, rgba(112, 106, 76, 0.014) 1px, transparent 1px, transparent 5px);
   min-height: 100vh;
   line-height: 1.6;
 }
@@ -133,7 +133,7 @@ button {
   gap: 16px 24px;
   padding: 18px 22px;
   margin-bottom: 24px;
-  background: linear-gradient(135deg, #fffdf9 0%, #fdf2e2 62%, #fbe8d3 100%);
+  background: linear-gradient(135deg, #fcfaf2 0%, #f4efd9 58%, #e9eed6 100%);
   border: 1.5px solid #e7d1b5;
   border-radius: var(--radius-lg);
   box-shadow: 0 8px 24px rgba(154, 82, 34, 0.08);
@@ -258,14 +258,14 @@ button {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #d75b30 0%, #b9411b 100%);
+  background: linear-gradient(135deg, #e58b45 0%, #cf6f29 100%);
   color: #fffcf8;
-  box-shadow: 0 6px 16px rgba(196, 72, 30, 0.28);
+  box-shadow: 0 6px 16px rgba(207, 111, 41, 0.28);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #c74e25 0%, #a33513 100%);
-  box-shadow: 0 8px 20px rgba(173, 62, 23, 0.35);
+  background: linear-gradient(135deg, #d67834 0%, #b85c1b 100%);
+  box-shadow: 0 8px 20px rgba(184, 92, 27, 0.34);
 }
 
 .btn-secondary {
@@ -651,7 +651,7 @@ button {
    ========================================================================== */
 
 .search-panel {
-  background: linear-gradient(180deg, #fffdf8 0%, #f8f1e5 100%);
+  background: linear-gradient(180deg, #fcfaf2 0%, #f3f3e4 100%);
   border: 1.5px solid var(--border-soft);
   border-radius: var(--radius-lg);
   padding: 20px 24px;
@@ -953,20 +953,30 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  background-color: #fbf3e4;
+  background-color: #eef1df;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.055'/%3E%3C/svg%3E"),
-    repeating-linear-gradient(0deg, rgba(138, 100, 58, 0.025) 0px, rgba(138, 100, 58, 0.025) 1px, transparent 1px, transparent 5px),
-    repeating-linear-gradient(90deg, rgba(138, 100, 58, 0.02) 0px, rgba(138, 100, 58, 0.02) 1px, transparent 1px, transparent 6px),
-    linear-gradient(180deg, #fcf6ea 0%, #f6ebda 100%);
-  border: 1.5px solid #e2ceb2;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.05'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(108, 118, 72, 0.022) 0px, rgba(108, 118, 72, 0.022) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(90deg, rgba(108, 118, 72, 0.018) 0px, rgba(108, 118, 72, 0.018) 1px, transparent 1px, transparent 6px),
+    linear-gradient(180deg, #f2f4e5 0%, #e7ecd2 100%);
+  border: 1.5px solid #d4dbb8;
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow:
     var(--shadow-card),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    inset 0 -2px 10px rgba(154, 112, 66, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2px 10px rgba(124, 134, 82, 0.08);
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.recipe-card:nth-child(3n + 2) {
+  background-color: #f7efdc;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.05'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(138, 108, 62, 0.022) 0px, rgba(138, 108, 62, 0.022) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(90deg, rgba(138, 108, 62, 0.018) 0px, rgba(138, 108, 62, 0.018) 1px, transparent 1px, transparent 6px),
+    linear-gradient(180deg, #faf3e4 0%, #f1e6cc 100%);
+  border-color: #dfd0ae;
 }
 
 .recipe-card:hover {
