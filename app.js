@@ -1520,11 +1520,86 @@
     return "";
   }
 
-  function createCompactRecipeCardHTML(recipe, terms) {
+  function getDishIllustrationSvg(recipe) {
+    const text = `${recipe.name} ${recipe.mainIngredient}`.toLowerCase();
+
+    // 海鮮（蝦、魚、蛤蜊、中卷、小卷、鮭魚）
+    if (/(蝦|魚|蛤|卷|透抽|鮭|海鮮)/.test(text)) {
+      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M13 30C13 20 21 13 31 15C36 16 38 20 35 24C32 27 27 25 25 28C23 31 27 34 24 36C19 38 13 35 13 30Z" fill="#E86A42" fill-opacity="0.34" stroke="#B8431F" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M35 20L40 16M35 22L41 21" stroke="#B8431F" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="30" cy="18.5" r="1.2" fill="#4A2A1A"/>
+        <circle cx="15" cy="16" r="5" fill="#F2C84B" fill-opacity="0.45" stroke="#B7831B" stroke-width="1.4"/>
+        <path d="M15 11V21M10 16H20" stroke="#B7831B" stroke-width="1" opacity="0.7"/>
+      </svg>`;
+    }
+
+    // 蛋料理／布丁（先於雞肉判斷，避免「雞蛋」誤判成雞肉）
+    if (/(蛋|布丁)/.test(text.replace(/雞蛋豆腐/g, ""))) {
+      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M12 28C11 22 16 17 22 17C27 17 31 15 35 19C38 23 37 31 32 34C27 37 14 35 12 28Z" fill="#FFFDF8" stroke="#D1B78E" stroke-width="1.6"/>
+        <circle cx="24" cy="26" r="6" fill="#F2AE30" fill-opacity="0.72" stroke="#C77B14" stroke-width="1.4"/>
+        <circle cx="22" cy="24" r="1.6" fill="#FFF9E8"/>
+        <circle cx="14" cy="15" r="4" fill="#E05A3B" fill-opacity="0.45" stroke="#B43C20" stroke-width="1.3"/>
+      </svg>`;
+    }
+
+    // 雞肉／雞腿（金黃雞腿＋九層塔葉）
+    if (/(雞|鴨)/.test(text.replace(/雞蛋/g, ""))) {
+      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M16 28C11 24 12 16 18 13C24 10 31 14 31 20C31 25 26 28 23 30L19 34" fill="#D98338" fill-opacity="0.35" stroke="#9D4E16" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M18 33L13 38" stroke="#8B6F4E" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="12" cy="39" r="2" fill="#F6EBD8" stroke="#8B6F4E" stroke-width="1.3"/>
+        <path d="M30 33C30 28 35 25 39 27C41 31 37 36 32 36C30.8 36 30 34.5 30 33Z" fill="#6AA158" fill-opacity="0.45" stroke="#3E6C42" stroke-width="1.4"/>
+      </svg>`;
+    }
+
+    // 牛肉／牛小排（鑄鐵燉鍋＋番茄＋紅蘿蔔）
+    if (/(牛)/.test(text)) {
+      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M11 24H37V31C37 35.5 31.5 38 24 38C16.5 38 11 35.5 11 31V24Z" fill="#B84B2A" fill-opacity="0.28" stroke="#8D3419" stroke-width="1.6"/>
+        <path d="M8 24H40" stroke="#53687E" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="4.2" fill="#D95338" fill-opacity="0.45" stroke="#A6381D" stroke-width="1.3"/>
+        <circle cx="28" cy="19" r="3.5" fill="#E68A35" fill-opacity="0.5" stroke="#B45F16" stroke-width="1.3"/>
+        <path d="M22 12C22 10 23.5 9 23.5 7.5M27 12.5C27 10.5 28.5 9.5 28.5 8" stroke="#9C7B5C" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    // 豬肉／排骨（肉排＋青蔥）
+    if (/(豬|排骨|小排|肉片|五花|松阪|肉絲)/.test(text)) {
+      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M12 26C11 19 18 14 27 15C34 16 37 22 35 28C33 34 25 36 18 34C14 33 12.5 29.5 12 26Z" fill="#DC7A5E" fill-opacity="0.34" stroke="#A84327" stroke-width="1.6"/>
+        <path d="M18 22C21 20 26 21 29 24M17 27C21 26 25 27 28 29" stroke="#FFF8EE" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M31 12L37 8M33 15L39 12" stroke="#4D8047" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    // 麵食／湯麵
+    if (/(麵|粉|冬粉)/.test(text)) {
+      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M10 23H38C38 31.5 32 37 24 37C16 37 10 31.5 10 23Z" fill="#E8C996" fill-opacity="0.42" stroke="#8C6239" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M15 20C17 16 20 16 22 20M23 20C25 16 28 16 30 20" stroke="#D19A42" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M30 13L38 9" stroke="#7A5230" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M32 16L39 13" stroke="#7A5230" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    // 菇類／豆腐／高麗菜／蘿蔔等蔬食（手繪高麗菜葉＋杏鮑菇／嫩豆腐）
+    return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M18 35C12 35 9 30 10 24C11 18 17 14 23 15C28 16 31 22 29 28C27 33 23 35 18 35Z" fill="#77A965" fill-opacity="0.38" stroke="#426D3B" stroke-width="1.5"/>
+      <path d="M19 33C19 26 20 20 22 16M19 25C15 23 13 22 11 22" stroke="#426D3B" stroke-width="1.1" stroke-linecap="round"/>
+      <rect x="24" y="22" width="13" height="11" rx="2.5" fill="#FFFDF7" stroke="#C5AF89" stroke-width="1.5"/>
+      <circle cx="31" cy="16" r="4" fill="#D99B58" fill-opacity="0.38" stroke="#9D6A35" stroke-width="1.3"/>
+    </svg>`;
+  }
+
+  function createCompactRecipeCardHTML(recipe, terms, index = 0) {
     const isNew = recipe.id === state.newlyAddedId;
     const stepCount = Array.isArray(recipe.steps) ? recipe.steps.length : 0;
     const hasAiSauce = recipe.sauce.includes("【AI建議】");
     const matchHintHtml = getCompactSearchMatchHint(recipe, terms);
+    const dishNo = String(index + 1).padStart(2, "0");
+    const illusHtml = getDishIllustrationSvg(recipe);
 
     const watchBtnHtml = recipe.url
       ? `<a class="btn btn-watch btn-icon-only" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer" title="觀看原影片" aria-label="觀看原影片">
@@ -1541,10 +1616,16 @@
       )}" data-id="${escapeHtml(recipe.id)}">
         <div class="card-body" data-action="cook" data-id="${escapeHtml(recipe.id)}" title="點擊查看完整食材、醬汁與料理步驟">
           <div class="card-top">
-            <h3 class="recipe-name">${highlightText(recipe.name, terms)}</h3>
-            <span class="platform-badge" data-platform="${escapeHtml(recipe.platform)}" title="${escapeHtml(
-              getPlatformDisplayName(recipe.platform)
-            )}">${escapeHtml(recipe.platform)}</span>
+            <div class="card-title-group">
+              <span class="dish-index-tag">第 ${dishNo} 道</span>
+              <h3 class="recipe-name">${highlightText(recipe.name, terms)}</h3>
+            </div>
+            <div class="card-top-right">
+              <span class="platform-badge" data-platform="${escapeHtml(recipe.platform)}" title="${escapeHtml(
+                getPlatformDisplayName(recipe.platform)
+              )}">${escapeHtml(recipe.platform)}</span>
+              <div class="dish-illus">${illusHtml}</div>
+            </div>
           </div>
 
           <div class="compact-ingredients">
@@ -1577,8 +1658,10 @@
     `;
   }
 
-  function createRecipeCardHTML(recipe, terms) {
+  function createRecipeCardHTML(recipe, terms, index = 0) {
     const isNew = recipe.id === state.newlyAddedId;
+    const dishNo = String(index + 1).padStart(2, "0");
+    const illusHtml = getDishIllustrationSvg(recipe);
     const watchBtnHtml = recipe.url
       ? `<a class="btn btn-watch" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">
            <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -1601,10 +1684,16 @@
       )}" data-id="${escapeHtml(recipe.id)}">
         <div class="card-body">
           <div class="card-top">
-            <h3 class="recipe-name">${highlightText(recipe.name, terms)}</h3>
-            <span class="platform-badge" data-platform="${escapeHtml(recipe.platform)}" title="${escapeHtml(
-              getPlatformDisplayName(recipe.platform)
-            )}">${escapeHtml(recipe.platform)}</span>
+            <div class="card-title-group">
+              <span class="dish-index-tag">第 ${dishNo} 道</span>
+              <h3 class="recipe-name">${highlightText(recipe.name, terms)}</h3>
+            </div>
+            <div class="card-top-right">
+              <span class="platform-badge" data-platform="${escapeHtml(recipe.platform)}" title="${escapeHtml(
+                getPlatformDisplayName(recipe.platform)
+              )}">${escapeHtml(recipe.platform)}</span>
+              <div class="dish-illus">${illusHtml}</div>
+            </div>
           </div>
 
           <div class="ingredients-block">
@@ -1710,8 +1799,10 @@
 
     el.emptyState.hidden = true;
     el.recipeGrid.innerHTML = filtered
-      .map((recipe) =>
-        isCompact ? createCompactRecipeCardHTML(recipe, terms) : createRecipeCardHTML(recipe, terms)
+      .map((recipe, idx) =>
+        isCompact
+          ? createCompactRecipeCardHTML(recipe, terms, idx)
+          : createRecipeCardHTML(recipe, terms, idx)
       )
       .join("");
     state.newlyAddedId = null;

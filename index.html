@@ -29,24 +29,45 @@
     <header class="site-header">
       <div class="brand-block">
         <div class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 11C14 9 15.5 7.5 15.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M20 10C20 7.8 21.5 6.5 21.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M26 11C26 9 27.5 7.5 27.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M8 18H32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-            <path d="M6 18H9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-            <path d="M31 18H34" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-            <path d="M10 18V24.5C10 29.5 14 33 20 33C26 33 30 29.5 30 24.5V18" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M15 24.5C16.5 26 18.2 26.5 20 26.5C21.8 26.5 23.5 26 25 24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 11C15 8.8 16.8 7.5 16.8 5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M22 9.5C22 7.2 23.8 5.8 23.8 3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M29 11C29 8.8 30.8 7.5 30.8 5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M8 19H36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M5.5 19H9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M35 19H38.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M10.5 19V26.5C10.5 32.2 15.2 36 22 36C28.8 36 33.5 32.2 33.5 26.5V19" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M16.5 26.5C18.2 28.2 20 28.8 22 28.8C24 28.8 25.8 28.2 27.5 26.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
           </svg>
         </div>
         <div class="brand-text">
+          <div class="brand-eyebrow">HOME KITCHEN JOURNAL · 專屬家常料理誌</div>
           <h1 class="site-title">AI 跨平台食譜整合庫</h1>
-          <p class="site-subtitle">影片轉文字逐步驟，備料一秒搜食材、下廚免按暫停</p>
+          <p class="site-subtitle">把 YT・IG・FB 收藏變成看一眼就想下廚的美味食譜牆，備料秒搜、煮菜免暫停</p>
         </div>
       </div>
 
-      <nav class="header-actions" aria-label="資料與設定工具列">
+      <div class="header-right-group">
+        <!-- 手繪風食材點綴插畫（番茄、高麗菜葉、青蔥蒜頭） -->
+        <div class="header-botanical" aria-hidden="true">
+          <svg viewBox="0 0 180 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 高麗菜葉 -->
+            <path d="M58 58C44 58 34 48 34 34C34 20 46 10 60 12C74 14 82 26 80 40C78 52 68 58 58 58Z" fill="#78A866" fill-opacity="0.32" stroke="#456F3C" stroke-width="1.6" />
+            <path d="M57 54C56 38 58 24 61 14M57 38C50 33 44 30 39 29M57 32C64 27 70 25 75 25" stroke="#456F3C" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+            <!-- 牛番茄 -->
+            <circle cx="106" cy="39" r="18" fill="#D95338" fill-opacity="0.28" stroke="#B43B22" stroke-width="1.6" />
+            <path d="M106 21C103 17 98 17 96 19M106 21C109 16 114 16 116 19M106 21V14" stroke="#456F3C" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M97 34C98 29 102 26 106 26" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+            <!-- 青蔥與蒜瓣 -->
+            <path d="M132 54C138 38 148 24 162 12" stroke="#4F8144" stroke-width="3.2" stroke-linecap="round" opacity="0.75" />
+            <path d="M140 56C146 42 156 30 168 20" stroke="#6B9E5C" stroke-width="2.6" stroke-linecap="round" opacity="0.75" />
+            <path d="M132 54L128 59M140 56L137 61" stroke="#C8B69A" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M22 49C16 49 12 44 14 38C16 32 22 27 24 23C26 27 32 32 33 39C34 45 28 49 22 49Z" fill="#F4E7CF" stroke="#9B7E58" stroke-width="1.5" />
+            <path d="M24 23V19" stroke="#9B7E58" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <nav class="header-actions" aria-label="資料與設定工具列">
         <button type="button" id="syncBtn" class="btn btn-sync" aria-haspopup="dialog" aria-controls="syncModal" title="設定同步碼，讓電腦與手機自動同步食譜">
           <span class="key-status-dot" id="syncStatusDot" aria-hidden="true"></span>
           <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -91,6 +112,7 @@
           <span>API Key 設定</span>
         </button>
       </nav>
+      </div>
     </header>
 
     <main class="main-content">
