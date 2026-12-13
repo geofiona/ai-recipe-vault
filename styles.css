@@ -953,11 +953,19 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #ffffff 0%, #fffaf1 100%);
-  border: 1.5px solid var(--border-soft);
+  background-color: #fbf3e4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.055'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(138, 100, 58, 0.025) 0px, rgba(138, 100, 58, 0.025) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(90deg, rgba(138, 100, 58, 0.02) 0px, rgba(138, 100, 58, 0.02) 1px, transparent 1px, transparent 6px),
+    linear-gradient(180deg, #fcf6ea 0%, #f6ebda 100%);
+  border: 1.5px solid #e2ceb2;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 10px rgba(154, 112, 66, 0.08);
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
@@ -1580,7 +1588,10 @@ mark.search-hit {
   max-height: min(90vh, 860px);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #fffdf8 0%, #faf3e6 100%);
+  background-color: #fbf3e4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.05'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fcf6ea 0%, #f6ebda 100%);
 }
 
 .cooking-header {
