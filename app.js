@@ -1530,74 +1530,193 @@
 
   function getDishIllustrationSvg(recipe) {
     const text = `${recipe.name} ${recipe.mainIngredient}`.toLowerCase();
+    const uid = String(recipe.id || "0").replace(/[^a-z0-9]/gi, "").slice(-6) || "0";
 
-    // 海鮮（蝦、魚、蛤蜊、中卷、小卷、鮭魚）
+    // 1. 海鮮（水彩手繪鮮蝦＋檸檬片＋香草）
     if (/(蝦|魚|蛤|卷|透抽|鮭|海鮮)/.test(text)) {
-      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M13 30C13 20 21 13 31 15C36 16 38 20 35 24C32 27 27 25 25 28C23 31 27 34 24 36C19 38 13 35 13 30Z" fill="#E86A42" fill-opacity="0.34" stroke="#B8431F" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M35 20L40 16M35 22L41 21" stroke="#B8431F" stroke-width="1.4" stroke-linecap="round"/>
-        <circle cx="30" cy="18.5" r="1.2" fill="#4A2A1A"/>
-        <circle cx="15" cy="16" r="5" fill="#F2C84B" fill-opacity="0.45" stroke="#B7831B" stroke-width="1.4"/>
-        <path d="M15 11V21M10 16H20" stroke="#B7831B" stroke-width="1" opacity="0.7"/>
+      return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="wc-shrimp-${uid}" cx="45%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#F79B6C" stop-opacity="0.72"/>
+            <stop offset="60%" stop-color="#E4633E" stop-opacity="0.58"/>
+            <stop offset="100%" stop-color="#C94628" stop-opacity="0.32"/>
+          </radialGradient>
+          <radialGradient id="wc-lemon-${uid}" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#FCE588" stop-opacity="0.82"/>
+            <stop offset="100%" stop-color="#E8B938" stop-opacity="0.48"/>
+          </radialGradient>
+        </defs>
+        <!-- 柔和背景水彩暈染 -->
+        <ellipse cx="48" cy="50" rx="34" ry="28" fill="#F6E5C8" fill-opacity="0.45"/>
+        <!-- 檸檬切片 -->
+        <circle cx="28" cy="30" r="13" fill="url(#wc-lemon-${uid})" stroke="#B98A1F" stroke-width="1.3"/>
+        <circle cx="28" cy="30" r="9.5" fill="none" stroke="#FFF9DE" stroke-width="1.1" stroke-dasharray="2 1.5"/>
+        <path d="M28 20V40M18 30H38M21 23L35 37M35 23L21 37" stroke="#FFF8D6" stroke-width="1.1" opacity="0.85"/>
+        <!-- 香草葉 -->
+        <path d="M24 58C18 52 19 43 26 42C30 46 30 55 24 58Z" fill="#7CA862" fill-opacity="0.52" stroke="#476D35" stroke-width="1.2"/>
+        <!-- 鮮蝦水彩主體 -->
+        <path d="M30 62C28 45 40 28 58 29C68 30 74 37 70 45C66 52 57 49 52 54C47 59 53 66 47 71C40 76 31 71 30 62Z" fill="url(#wc-shrimp-${uid})" stroke="#9D3B1D" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- 蝦殼節紋 -->
+        <path d="M40 42C44 44 47 47 49 51M47 35C52 38 55 41 56 46M56 32C60 35 63 39 63 44" stroke="#B64926" stroke-width="1.15" stroke-linecap="round" opacity="0.72"/>
+        <!-- 蝦尾與鬚 -->
+        <path d="M47 71L54 78M46 72L44 80" stroke="#9D3B1D" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M70 36C76 31 82 29 86 25M71 40C78 38 83 37 88 35" stroke="#9D3B1D" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="63" cy="36" r="1.8" fill="#3B2416"/>
+        <circle cx="62.4" cy="35.4" r="0.6" fill="#FFFFFF"/>
       </svg>`;
     }
 
-    // 蛋料理／布丁（先於雞肉判斷，避免「雞蛋」誤判成雞肉）
+    // 2. 蛋料理／布丁（水彩手繪荷包蛋＋小番茄＋蔥花）
     if (/(蛋|布丁)/.test(text.replace(/雞蛋豆腐/g, ""))) {
-      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M12 28C11 22 16 17 22 17C27 17 31 15 35 19C38 23 37 31 32 34C27 37 14 35 12 28Z" fill="#FFFDF8" stroke="#D1B78E" stroke-width="1.6"/>
-        <circle cx="24" cy="26" r="6" fill="#F2AE30" fill-opacity="0.72" stroke="#C77B14" stroke-width="1.4"/>
-        <circle cx="22" cy="24" r="1.6" fill="#FFF9E8"/>
-        <circle cx="14" cy="15" r="4" fill="#E05A3B" fill-opacity="0.45" stroke="#B43C20" stroke-width="1.3"/>
+      return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="wc-yolk-${uid}" cx="40%" cy="38%" r="62%">
+            <stop offset="0%" stop-color="#FFE169" stop-opacity="0.92"/>
+            <stop offset="55%" stop-color="#F5A623" stop-opacity="0.82"/>
+            <stop offset="100%" stop-color="#D97214" stop-opacity="0.65"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="48" cy="52" rx="34" ry="27" fill="#F2E6D0" fill-opacity="0.45"/>
+        <!-- 小番茄水彩 -->
+        <circle cx="26" cy="31" r="10.5" fill="#E65D40" fill-opacity="0.62" stroke="#A6341C" stroke-width="1.3"/>
+        <path d="M26 20C24 17 21 17 19 19M26 20C28 16 31 17 32 19M26 20V15" stroke="#476D35" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M21 28C22 25 24 23 27 23" stroke="#FFF8F2" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+        <!-- 蛋白不規則水彩輪廓 -->
+        <path d="M24 58C20 46 28 33 43 32C55 31 63 26 72 34C80 41 79 59 69 67C59 75 29 73 24 58Z" fill="#FFFDF7" fill-opacity="0.92" stroke="#CBB38A" stroke-width="1.5"/>
+        <path d="M30 62C37 68 57 69 66 63" stroke="#E8D8BC" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+        <!-- 蛋黃水彩暈染 -->
+        <circle cx="50" cy="51" r="13.5" fill="url(#wc-yolk-${uid})" stroke="#C77312" stroke-width="1.4"/>
+        <path d="M44 45C46 42 49 41 52 42" stroke="#FFFBE6" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+        <!-- 青蔥圈點綴 -->
+        <circle cx="67" cy="40" r="3.2" fill="#6FA453" fill-opacity="0.6" stroke="#3F6B2D" stroke-width="1.1"/>
+        <circle cx="35" cy="44" r="2.6" fill="#6FA453" fill-opacity="0.55" stroke="#3F6B2D" stroke-width="1.1"/>
       </svg>`;
     }
 
-    // 雞肉／雞腿（金黃雞腿＋九層塔葉）
+    // 3. 雞肉／雞腿（水彩手繪醬烤大雞腿＋九層塔葉）
     if (/(雞|鴨)/.test(text.replace(/雞蛋/g, ""))) {
-      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M16 28C11 24 12 16 18 13C24 10 31 14 31 20C31 25 26 28 23 30L19 34" fill="#D98338" fill-opacity="0.35" stroke="#9D4E16" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M18 33L13 38" stroke="#8B6F4E" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="12" cy="39" r="2" fill="#F6EBD8" stroke="#8B6F4E" stroke-width="1.3"/>
-        <path d="M30 33C30 28 35 25 39 27C41 31 37 36 32 36C30.8 36 30 34.5 30 33Z" fill="#6AA158" fill-opacity="0.45" stroke="#3E6C42" stroke-width="1.4"/>
+      return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="wc-drum-${uid}" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#F2B263" stop-opacity="0.85"/>
+            <stop offset="55%" stop-color="#D97832" stop-opacity="0.78"/>
+            <stop offset="100%" stop-color="#9B4116" stop-opacity="0.62"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="48" cy="52" rx="34" ry="26" fill="#F3E4CA" fill-opacity="0.45"/>
+        <!-- 九層塔葉 -->
+        <path d="M58 64C58 53 68 46 77 50C81 58 74 68 64 69C60 69 58 67 58 64Z" fill="#6AA154" fill-opacity="0.58" stroke="#3A6630" stroke-width="1.35"/>
+        <path d="M62 66C66 60 70 55 75 52" stroke="#3A6630" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M51 30C55 21 65 18 71 23C73 30 66 37 57 36C53 36 51 33 51 30Z" fill="#82B366" fill-opacity="0.52" stroke="#3A6630" stroke-width="1.3"/>
+        <!-- 雞腿骨頭 -->
+        <path d="M36 60L22 74" stroke="#E8D8BF" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M36 60L22 74" stroke="#8C6D4B" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+        <circle cx="19" cy="73" r="4" fill="#FAF2E4" stroke="#9B7B56" stroke-width="1.3"/>
+        <circle cx="24" cy="77" r="4" fill="#FAF2E4" stroke="#9B7B56" stroke-width="1.3"/>
+        <!-- 雞腿肉身水彩 -->
+        <path d="M32 54C22 44 26 26 40 21C53 17 66 26 64 40C62 50 51 54 44 59L37 64C34 61 33 58 32 54Z" fill="url(#wc-drum-${uid})" stroke="#8C3914" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- 焦香脆皮高光與芝麻 -->
+        <path d="M36 31C41 26 48 25 53 27" stroke="#FFE9C2" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+        <circle cx="48" cy="36" r="1.2" fill="#FFF2D6"/>
+        <circle cx="53" cy="41" r="1.2" fill="#FFF2D6"/>
+        <circle cx="42" cy="43" r="1.1" fill="#FFF2D6"/>
       </svg>`;
     }
 
-    // 牛肉／牛小排（鑄鐵燉鍋＋番茄＋紅蘿蔔）
+    // 4. 牛肉／牛小排（水彩手繪厚切牛排＋迷迭香＋蒜瓣）
     if (/(牛)/.test(text)) {
-      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M11 24H37V31C37 35.5 31.5 38 24 38C16.5 38 11 35.5 11 31V24Z" fill="#B84B2A" fill-opacity="0.28" stroke="#8D3419" stroke-width="1.6"/>
-        <path d="M8 24H40" stroke="#53687E" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="20" cy="20" r="4.2" fill="#D95338" fill-opacity="0.45" stroke="#A6381D" stroke-width="1.3"/>
-        <circle cx="28" cy="19" r="3.5" fill="#E68A35" fill-opacity="0.5" stroke="#B45F16" stroke-width="1.3"/>
-        <path d="M22 12C22 10 23.5 9 23.5 7.5M27 12.5C27 10.5 28.5 9.5 28.5 8" stroke="#9C7B5C" stroke-width="1.4" stroke-linecap="round"/>
+      return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="wc-beef-${uid}" cx="42%" cy="42%" r="62%">
+            <stop offset="0%" stop-color="#D9654C" stop-opacity="0.78"/>
+            <stop offset="60%" stop-color="#A83A26" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#742416" stop-opacity="0.55"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="48" cy="52" rx="34" ry="26" fill="#EFE0CC" fill-opacity="0.45"/>
+        <!-- 牛排厚切側面陰影 -->
+        <path d="M22 50C22 61 33 70 49 70C65 70 76 62 76 50V56C76 67 65 75 49 75C33 75 22 67 22 56V50Z" fill="#7D2B1B" fill-opacity="0.55" stroke="#5C1E12" stroke-width="1.3"/>
+        <!-- 牛排水彩切面 -->
+        <path d="M22 48C21 35 32 27 46 28C60 29 74 33 76 46C77 57 65 66 49 66C34 66 23 59 22 48Z" fill="url(#wc-beef-${uid})" stroke="#6B2214" stroke-width="1.5"/>
+        <!-- 大理石紋油花 -->
+        <path d="M32 42C38 38 44 40 48 45M45 35C52 35 58 38 62 43M35 53C42 50 50 52 56 57" stroke="#FAE7D6" stroke-width="1.7" stroke-linecap="round" opacity="0.82"/>
+        <!-- 迷迭香葉枝 -->
+        <path d="M56 26C62 22 70 19 78 18" stroke="#456E37" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M61 23L59 17M66 21L65 15M71 19L72 14M64 23L68 27M70 20L74 24" stroke="#5E8E49" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- 蒜頭瓣 -->
+        <path d="M27 72C22 72 19 68 21 63C23 58 27 55 29 52C31 55 35 58 36 64C37 69 32 72 27 72Z" fill="#FAF0DC" stroke="#9B7E58" stroke-width="1.3"/>
       </svg>`;
     }
 
-    // 豬肉／排骨（肉排＋青蔥）
+    // 5. 豬肉／排骨／五花（水彩手繪五花肉層次＋青蔥）
     if (/(豬|排骨|小排|肉片|五花|松阪|肉絲)/.test(text)) {
-      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M12 26C11 19 18 14 27 15C34 16 37 22 35 28C33 34 25 36 18 34C14 33 12.5 29.5 12 26Z" fill="#DC7A5E" fill-opacity="0.34" stroke="#A84327" stroke-width="1.6"/>
-        <path d="M18 22C21 20 26 21 29 24M17 27C21 26 25 27 28 29" stroke="#FFF8EE" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M31 12L37 8M33 15L39 12" stroke="#4D8047" stroke-width="2" stroke-linecap="round"/>
+      return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wc-pork-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F29E82" stop-opacity="0.72"/>
+            <stop offset="50%" stop-color="#DF6D4F" stop-opacity="0.68"/>
+            <stop offset="100%" stop-color="#BA462B" stop-opacity="0.58"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="48" cy="52" rx="34" ry="26" fill="#F3E5CE" fill-opacity="0.45"/>
+        <!-- 五花肉排主體 -->
+        <path d="M22 44C21 33 32 26 48 27C63 28 73 35 72 47C71 59 61 67 45 66C30 65 23 55 22 44Z" fill="url(#wc-pork-${uid})" stroke="#943820" stroke-width="1.5"/>
+        <!-- 分層油脂紋理（瘦肉與白脂交錯） -->
+        <path d="M26 41C36 37 52 38 66 44" stroke="#FFF4E6" stroke-width="4.2" stroke-linecap="round" opacity="0.86"/>
+        <path d="M26 51C38 48 53 49 67 54" stroke="#FCEBD4" stroke-width="3.6" stroke-linecap="round" opacity="0.8"/>
+        <path d="M26 41C36 37 52 38 66 44" stroke="#D8A786" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+        <!-- 青蔥段 -->
+        <path d="M56 26L74 16" stroke="#4D8047" stroke-width="3.6" stroke-linecap="round" opacity="0.8"/>
+        <path d="M62 30L79 22" stroke="#6FA363" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="30" cy="68" r="5" fill="#F2D194" fill-opacity="0.65" stroke="#B2843C" stroke-width="1.2"/>
       </svg>`;
     }
 
-    // 麵食／湯麵
+    // 6. 麵食／湯麵（水彩手繪青瓷麵碗＋拉麵＋半熟蛋＋筷子）
     if (/(麵|粉|冬粉)/.test(text)) {
-      return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M10 23H38C38 31.5 32 37 24 37C16 37 10 31.5 10 23Z" fill="#E8C996" fill-opacity="0.42" stroke="#8C6239" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M15 20C17 16 20 16 22 20M23 20C25 16 28 16 30 20" stroke="#D19A42" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M30 13L38 9" stroke="#7A5230" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M32 16L39 13" stroke="#7A5230" stroke-width="1.6" stroke-linecap="round"/>
+      return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wc-bowl-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#DCE4C9" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#9EB180" stop-opacity="0.68"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="48" cy="54" rx="34" ry="26" fill="#EFE7D3" fill-opacity="0.45"/>
+        <!-- 筷子 -->
+        <path d="M54 34L82 18" stroke="#8C6239" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M56 38L84 24" stroke="#8C6239" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 麵條與半熟蛋 -->
+        <path d="M28 45C32 37 40 37 44 45M40 45C44 37 52 37 56 45M52 45C56 38 63 38 66 45" stroke="#E2AD46" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="36" cy="41" rx="7" ry="5" fill="#FFFDF8" stroke="#CBB38A" stroke-width="1.2"/>
+        <circle cx="36" cy="41" r="3" fill="#F29E26"/>
+        <!-- 青菜葉 -->
+        <path d="M55 42C57 35 64 33 68 38C66 43 60 45 55 42Z" fill="#6FA355" fill-opacity="0.65" stroke="#3F6B2D" stroke-width="1.2"/>
+        <!-- 陶瓷麵碗水彩 -->
+        <path d="M20 46H76C76 63 63 74 48 74C33 74 20 63 20 46Z" fill="url(#wc-bowl-${uid})" stroke="#5C6E45" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M36 74H60" stroke="#5C6E45" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M26 53H70" stroke="#FAFBF6" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
       </svg>`;
     }
 
-    // 菇類／豆腐／高麗菜／蘿蔔等蔬食（手繪高麗菜葉＋杏鮑菇／嫩豆腐）
-    return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M18 35C12 35 9 30 10 24C11 18 17 14 23 15C28 16 31 22 29 28C27 33 23 35 18 35Z" fill="#77A965" fill-opacity="0.38" stroke="#426D3B" stroke-width="1.5"/>
-      <path d="M19 33C19 26 20 20 22 16M19 25C15 23 13 22 11 22" stroke="#426D3B" stroke-width="1.1" stroke-linecap="round"/>
-      <rect x="24" y="22" width="13" height="11" rx="2.5" fill="#FFFDF7" stroke="#C5AF89" stroke-width="1.5"/>
-      <circle cx="31" cy="16" r="4" fill="#D99B58" fill-opacity="0.38" stroke="#9D6A35" stroke-width="1.3"/>
+    // 7. 蔬食／豆腐／高麗菜／蘿蔔等家常料理（水彩手繪高麗菜＋牛番茄＋嫩豆腐）
+    return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="wc-cab-${uid}" cx="40%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="#A8CE86" stop-opacity="0.72"/>
+          <stop offset="65%" stop-color="#6EA058" stop-opacity="0.62"/>
+          <stop offset="100%" stop-color="#48753A" stop-opacity="0.45"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="48" cy="52" rx="34" ry="26" fill="#EDEAD5" fill-opacity="0.5"/>
+      <!-- 高麗菜水彩葉球 -->
+      <circle cx="39" cy="48" r="19" fill="url(#wc-cab-${uid})" stroke="#3F6B33" stroke-width="1.45"/>
+      <path d="M39 65C39 51 41 39 45 30M39 49C32 45 27 43 22 43M39 43C46 39 51 37 56 37" stroke="#3F6B33" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
+      <!-- 牛番茄 -->
+      <circle cx="66" cy="42" r="11" fill="#E65F40" fill-opacity="0.65" stroke="#A6341C" stroke-width="1.35"/>
+      <path d="M66 31C64 28 61 28 59 30M66 31C68 27 71 28 72 30M66 31V26" stroke="#476D35" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- 嫩豆腐塊 -->
+      <rect x="49" y="51" width="24" height="19" rx="3.5" fill="#FFFDF7" stroke="#C9B28B" stroke-width="1.45"/>
+      <path d="M53 56H69" stroke="#EAE0CC" stroke-width="1.4" stroke-linecap="round"/>
     </svg>`;
   }
 
